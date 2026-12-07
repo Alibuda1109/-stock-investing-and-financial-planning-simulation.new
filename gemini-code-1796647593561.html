@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alibuda 投資理財模擬遊戲｜手把手互動教學戰情室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0B0F19;
+      --cyan-neon: #00F0FF;
+      --purple-neon: #8B5CF6;
+      --tw-up: #FF4D4F;
+      --tw-down: #00E676;
+    }
+    body {
+      background-color: var(--bg-dark);
+      color: #E2E8F0;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image: 
+        radial-gradient(circle at 12% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(139, 92, 246, 0.1) 0%, transparent 42%),
+        linear-gradient(rgba(15, 23, 42, 0.92), rgba(11, 15, 25, 0.96));
+      min-height: 100vh;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-panel {
+      background: rgba(17, 25, 40, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.15);
+    }
+    .neon-btn-cyan {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(139, 92, 246, 0.25));
+      border: 1px solid #00F0FF;
+      color: #00F0FF;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+    .neon-btn-cyan:hover {
+      background: #00F0FF;
+      color: #0B0F19;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.65);
+    }
+    .tw-up { color: #FF4D4F; }
+    .tw-down { color: #00E676; }
+    .bg-tw-up { background-color: rgba(255, 77, 79, 0.15); border-color: rgba(255, 77, 79, 0.4); color: #FF4D4F; }
+    .bg-tw-down { background-color: rgba(0, 230, 118, 0.15); border-color: rgba(0, 230, 118, 0.4); color: #00E676; }
+    
+    .guide-spotlight {
+      border-color: #00F0FF !important;
+      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.35), 0 0 24px rgba(0, 240, 255, 0.25) !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00F0FF; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 77, 79, 0.3); }
+      50% { box-shadow: 0 0 22px rgba(255, 77, 79, 0.7); }
+    }
+    .risk-alert-pulse { animation: pulseGlow 2s infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center font-black text-slate-950 text-lg shadow-lg shadow-cyan-500/30">
+          A
+        </div>
+        <div>
+          <h1 class="text-base md:text-lg font-bold tracking-wider text-white flex items-center gap-2">
+            Alibuda 投資理財模擬遊戲
+            <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono-num" id="dbVersionBadge">DB v2026.12</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">邊玩邊學・青少年真實台股開戶與資產配置實戰學院</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openGlossaryModal()" class="text-xs px-3 py-1.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-400/50 text-cyan-200 flex items-center gap-1.5 transition">
+          <span>📖 投資名詞小百科</span>
+        </button>
+        <button onclick="openDbModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-purple-500/40 text-purple-300 flex items-center gap-1.5 transition">
+          <span>⚙️ 更新資料庫</span>
+        </button>
+        <button onclick="resetGameConfirm()" id="resetBtn" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-red-950/60 border border-slate-600 hover:border-red-500/50 text-slate-300 hover:text-red-300 transition">
+          重新開戶
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PHASE 1: ONBOARDING (手把手線上開戶教學) ==================== -->
+  <main id="onboardingView" class="max-w-4xl mx-auto px-4 py-8">
+    <div class="glass-panel rounded-2xl p-6 md:p-8 border border-cyan-400/30">
+      <!-- Progress Stepper -->
+      <div class="flex items-center justify-between mb-8 relative">
+        <div class="absolute left-0 right-0 top-1/2 h-0.5 bg-slate-800 -z-10"></div>
+        <div id="stepBadge1" class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-full border border-cyan-400 text-cyan-300 text-xs font-bold">
+          <span class="w-5 h-5 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center">1</span> 認識開戶法規與證件
+        </div>
+        <div id="stepBadge2" class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 text-slate-500 text-xs font-bold">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">2</span> 雙帳戶與零用錢設定
+        </div>
+        <div id="stepBadge3" class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 text-slate-500 text-xs font-bold">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">3</span> KYC 風險屬性測驗
+        </div>
+      </div>
+
+      <!-- Step 1: Identity & Guardian Rule -->
+      <div id="onboardStep1" class="space-y-6">
+        <div class="border-b border-slate-800 pb-4">
+          <span class="text-xs font-mono-num text-cyan-400 tracking-widest">LESSON 01 // REAL ACCOUNT OPENING</span>
+          <h2 class="text-2xl font-bold text-white mt-1">第一課：現實中要怎麼開立股票帳戶？</h2>
+          <p class="text-sm text-slate-400 mt-1">買股票不能直接拿現金去交易所，必須先在「證券商」開戶。以下是青少年開戶的真實步驟：</p>
+        </div>
+
+        <!-- 3-Card Visual Guide -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-1.5">
+            <div class="text-cyan-400 font-bold text-sm">① 準備必備文件</div>
+            <p class="text-slate-300 leading-relaxed">未滿 18 歲須由<strong>父母（法定代理人）陪同</strong>臨櫃辦理，攜帶<strong>青少年與父母雙方的雙證件（身分證＋健保卡）及印章</strong>。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-purple-500/30 space-y-1.5">
+            <div class="text-purple-300 font-bold text-sm">② 同時開兩個帳戶</div>
+            <p class="text-slate-300 leading-relaxed"><strong>證券集保戶</strong>（用來存放你買到的股票）＋ <strong>銀行交割戶</strong>（用來自動扣買股的錢、匯入賣股或股息的錢）。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-1.5">
+            <div class="text-emerald-300 font-bold text-sm">③ 下載券商 App</div>
+            <p class="text-slate-300 leading-relaxed">開戶完成後，就能在手機上使用「電子下單」，還能用幾百元買「零股」，不用一次買整張（1,000股）！</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 pt-2">
+          <div>
+            <label class="block text-xs text-cyan-300 font-bold mb-1.5">請輸入你的數位證券帳戶暱稱</label>
+            <input type="text" id="playerNameInput" value="Alibuda 實習交易員" placeholder="請輸入你的暱稱"
+              class="w-full bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-white outline-none transition" />
+          </div>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-cyan-950/25 border border-cyan-500/40 cursor-pointer hover:border-cyan-400">
+            <input type="checkbox" id="guardianCheck" checked class="w-4 h-4 accent-cyan-400" />
+            <span class="text-xs md:text-sm text-cyan-100">✅ 我學會了！我知道未滿 18 歲開戶需要父母陪同與雙證件，且需要「證券戶＋交割戶」。</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="goOnboardStep(2)" class="neon-btn-cyan px-6 py-2.5 rounded-xl text-sm font-bold">
+            進入第二課：選擇券商與設定零用錢 →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Broker & Allowance Setup -->
+      <div id="onboardStep2" class="hidden space-y-6">
+        <div class="border-b border-slate-800 pb-4">
+          <span class="text-xs font-mono-num text-cyan-400 tracking-widest">LESSON 02 // BROKER FEES & ALLOWANCE</span>
+          <h2 class="text-2xl font-bold text-white mt-1">第二課：券商手續費折扣與零用錢規劃</h2>
+          <p class="text-sm text-slate-400 mt-1">每次買賣股票，券商都會收取公定 <strong>0.1425% 手續費</strong>，不同券商提供的電子下單折扣不同。</p>
+        </div>
+
+        <div>
+          <label class="block text-xs text-cyan-300 font-bold mb-2">1. 選擇你的虛擬券商（直接影響交易成本）</label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="brokerDiscount" value="0.28" checked class="peer hidden" />
+              <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700 peer-checked:border-cyan-400 peer-checked:bg-cyan-950/30 transition">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-white">極光數位證券 (線上電子單)</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono-num">手續費 2.8 折</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">例：買 1 萬元股票，公定手續費 14 元 × 0.28 ＝ <strong>僅 4 元</strong>！最適合零用錢小資族。</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="brokerDiscount" value="0.6" class="peer hidden" />
+              <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700 peer-checked:border-purple-400 peer-checked:bg-purple-950/30 transition">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-white">傳統金控證券 (實體據點多)</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono-num">手續費 6.0 折</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">例：買 1 萬元股票，手續費 14 元 × 0.6 ＝ <strong>9 元</strong>。有專屬營業員但成本較高。</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-700/80">
+            <label class="block text-xs text-cyan-300 font-bold mb-1">2. 交割戶初始本金（如壓歲錢存款）</label>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="text-slate-400 font-mono-num">NT$</span>
+              <input type="number" id="initCapitalInput" value="15000" min="1000" max="1000000" step="1000"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-2 text-white font-mono-num text-lg outline-none" />
+            </div>
+            <div class="flex gap-1.5 mt-2">
+              <button type="button" onclick="setVal('initCapitalInput', 6000)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">6,000</button>
+              <button type="button" onclick="setVal('initCapitalInput', 15000)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">15,000</button>
+              <button type="button" onclick="setVal('initCapitalInput', 30000)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">30,000</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-700/80">
+            <label class="block text-xs text-purple-300 font-bold mb-1">3. 每月自動入帳零用錢（定期投入銀彈）</label>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="text-slate-400 font-mono-num">NT$</span>
+              <input type="number" id="monthlyAllowanceInput" value="2000" min="0" max="100000" step="500"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-purple-400 rounded-lg px-3 py-2 text-white font-mono-num text-lg outline-none" />
+            </div>
+            <div class="flex gap-1.5 mt-2">
+              <button type="button" onclick="setVal('monthlyAllowanceInput', 1000)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">1,000</button>
+              <button type="button" onclick="setVal('monthlyAllowanceInput', 2000)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">2,000</button>
+              <button type="button" onclick="setVal('monthlyAllowanceInput', 5000)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">5,000</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goOnboardStep(1)" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-400 hover:text-white text-sm">← 上一步</button>
+          <button onclick="goOnboardStep(3)" class="neon-btn-cyan px-6 py-2.5 rounded-xl text-sm font-bold">進入第三課：KYC 風險屬性測驗 →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: KYC Quiz -->
+      <div id="onboardStep3" class="hidden space-y-6">
+        <div class="border-b border-slate-800 pb-4">
+          <span class="text-xs font-mono-num text-cyan-400 tracking-widest">LESSON 03 // KYC & RISK RATING (RR1-RR5)</span>
+          <h2 class="text-2xl font-bold text-white mt-1">第三課：認識自己的風險承受度（KYC）</h2>
+          <p class="text-sm text-slate-400 mt-1">金融商品依波動大小分為 <strong>RR1（最穩健）到 RR5（高波動）</strong>。先做測驗找出適合你的等級！</p>
+        </div>
+
+        <div class="space-y-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+            <p class="font-bold text-cyan-200 mb-2">Q1. 你希望這筆零用錢投資主要達成什麼目標？</p>
+            <div class="space-y-1.5 text-xs md:text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc1" value="1" class="accent-cyan-400"> 絕對不能賠錢，比銀行定存利息高一點就好</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc1" value="2" checked class="accent-cyan-400"> 穩健累積資產，能接受小幅波動並領取股息</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc1" value="3" class="accent-cyan-400"> 追求高報酬成長，願意承擔較大的股價起伏</label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+            <p class="font-bold text-cyan-200 mb-2">Q2. 如果你買的股票在兩個月內下跌了 15%，你的反應是？</p>
+            <div class="space-y-1.5 text-xs md:text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc2" value="1" class="accent-cyan-400"> 睡不著覺，立刻全部賣掉換回現金</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc2" value="2" checked class="accent-cyan-400"> 先觀察公司基本面，繼續按計畫定期投入</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc2" value="3" class="accent-cyan-400"> 太好了！趁打折便宜用零用錢加碼買進</label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+            <p class="font-bold text-cyan-200 mb-2">Q3. 你預計這筆投資資金會放在股市裡多久？</p>
+            <div class="space-y-1.5 text-xs md:text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc3" value="1" class="accent-cyan-400"> 半年內隨時可能要拿出來花掉</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc3" value="2" checked class="accent-cyan-400"> 1～3 年（高中或大學期間的中期儲蓄）</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="kyc3" value="3" class="accent-cyan-400"> 3 年以上長期複利累積</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-2">
+          <button onclick="goOnboardStep(2)" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-400 hover:text-white text-sm">← 上一步</button>
+          <button onclick="completeOnboarding()" class="neon-btn-cyan px-7 py-3 rounded-xl text-sm font-bold tracking-wide">
+            🚀 完成開戶，啟動「手把手交易導師」
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== PHASE 2: TRADING WAR ROOM (主交易畫面 + 互動教學導師) ==================== -->
+  <main id="warRoomView" class="hidden max-w-7xl mx-auto px-4 py-4 space-y-4">
+    
+    <!-- INTERACTIVE STEP-BY-STEP COACH BAR (手把手實戰任務導引欄) -->
+    <section id="coachGuidePanel" class="glass-panel rounded-2xl p-4 border-2 border-cyan-400/70 bg-gradient-to-r from-cyan-950/50 via-slate-900/90 to-purple-950/50">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-cyan-400/20 border border-cyan-400 flex items-center justify-center text-2xl shrink-0">
+            🤖
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono-num px-2 py-0.5 rounded bg-cyan-400 text-slate-950 font-black" id="coachStepTag">實戰教學 1 / 8</span>
+              <h2 class="text-sm md:text-base font-bold text-white" id="coachStepTitle">認識電子看盤介面：切換觀察不同標的</h2>
+              <span class="text-[11px] text-emerald-300 font-mono-num" id="coachProgressSummary">(已完成 0/8 堂實戰課)</span>
+            </div>
+            <p class="text-xs md:text-sm text-cyan-100/90 leading-relaxed" id="coachStepDesc">
+              載入教學任務中...
+            </p>
+            <div class="text-[11px] text-amber-300/95 bg-amber-950/30 border border-amber-500/30 rounded-lg px-2.5 py-1 inline-block mt-1" id="coachStepActionHint">
+              👉 行動指令：請在左側清單點擊任意一檔股票或 ETF。
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+          <button onclick="openCurriculumModal()" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/40 text-xs text-cyan-300 font-bold transition">
+            📋 查看 8 堂課總覽
+          </button>
+          <button onclick="prevCoachStep()" id="prevGuideBtn" class="px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-300 hover:text-white">
+            ◀ 上一課
+          </button>
+          <button onclick="nextCoachStep()" id="nextGuideBtn" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-xs text-cyan-200 font-bold">
+            下一課 ▶
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top HUD Status Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-cyan-400">
+        <div class="text-[11px] text-slate-400 flex justify-between">
+          <span>時間進度 (36個月)</span>
+          <span id="hudPlayerTag" class="text-cyan-300 font-bold">穩健型</span>
+        </div>
+        <div class="text-xl md:text-2xl font-bold font-mono-num text-white mt-1">
+          <span id="hudCurrentMonth">Y1-01</span>
+          <span class="text-xs text-slate-400 font-normal" id="hudStepCount">(1/36)</span>
+        </div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+          <div id="hudProgressBar" class="bg-gradient-to-r from-cyan-400 to-purple-500 h-full transition-all duration-300" style="width: 3%"></div>
+        </div>
+      </div>
+
+      <div id="hudCashCard" class="glass-panel rounded-xl p-3.5 transition">
+        <div class="text-[11px] text-slate-400 flex justify-between">
+          <span>交割戶可用現金</span>
+          <span class="text-emerald-400 font-mono-num" id="hudAllowanceTag">+2,000/月</span>
+        </div>
+        <div class="text-xl md:text-2xl font-bold font-mono-num text-cyan-300 mt-1" id="hudCash">NT$ 15,000</div>
+        <div class="text-[11px] text-amber-400/90 mt-1 font-mono-num" id="hudPendingSettle">T+2 交割圈存: NT$ 0</div>
+      </div>
+
+      <div class="glass-panel rounded-xl p-3.5">
+        <div class="text-[11px] text-slate-400">證券與基金總市值</div>
+        <div class="text-xl md:text-2xl font-bold font-mono-num text-white mt-1" id="hudStockValue">NT$ 0</div>
+        <div class="text-[11px] text-slate-400 mt-1 font-mono-num">累計股息: <span id="hudTotalDiv" class="text-amber-300">NT$ 0</span></div>
+      </div>
+
+      <div class="glass-panel rounded-xl p-3.5">
+        <div class="text-[11px] text-slate-400">總資產淨值 / 報酬率</div>
+        <div class="text-xl md:text-2xl font-bold font-mono-num text-white mt-1" id="hudTotalAsset">NT$ 15,000</div>
+        <div class="text-xs font-mono-num font-bold mt-1" id="hudReturnRate">+0.00% (投入 15,000)</div>
+      </div>
+
+      <div class="glass-panel rounded-xl p-3.5 col-span-2 lg:col-span-1">
+        <div class="text-[11px] text-slate-400">累計交易成本 (稅+費)</div>
+        <div class="text-xl md:text-2xl font-bold font-mono-num text-purple-300 mt-1" id="hudTotalFees">NT$ 0</div>
+        <div class="text-[11px] text-slate-400 mt-1 font-mono-num">券商折扣: <span id="hudDiscountLabel" class="text-cyan-300">2.8折</span></div>
+      </div>
+    </section>
+
+    <!-- Risk Warning Banner -->
+    <section id="riskBanner" class="hidden glass-panel rounded-xl p-3.5 border border-red-500/60 bg-red-950/25 risk-alert-pulse flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">⚠️</span>
+        <div class="text-xs md:text-sm text-red-200" id="riskBannerText">風險提示訊息</div>
+      </div>
+      <button onclick="document.getElementById('riskBanner').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white px-2">關閉</button>
+    </section>
+
+    <!-- News Ticker & Next Month Action Bar -->
+    <section id="newsActionSection" class="glass-panel rounded-xl p-3.5 border border-purple-500/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 transition">
+      <div class="flex-1 flex items-start md:items-center gap-3">
+        <span class="px-2.5 py-1 rounded bg-purple-600/30 border border-purple-400/50 text-purple-200 text-xs font-bold shrink-0">MARKET NEWS</span>
+        <p class="text-xs md:text-sm text-slate-200 leading-relaxed" id="newsTickerText">載入市場情報中...</p>
+      </div>
+      <button onclick="advanceMonth()" id="nextMonthBtn" class="neon-btn-cyan px-5 py-2.5 rounded-xl text-sm font-bold shrink-0 flex items-center justify-center gap-2">
+        <span>⏭️ 推進下個月 (領零用錢)</span>
+      </button>
+    </section>
+
+    <!-- Main 3-Column Trading Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      
+      <!-- Left: Asset Watchlist (4 cols) -->
+      <section id="watchlistPanel" class="lg:col-span-4 glass-panel rounded-2xl p-4 flex flex-col transition">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-cyan-300 tracking-wide">📊 市場標的清單 (點擊切換)</h3>
+          <span class="text-[11px] text-slate-400">紅漲 / 綠跌</span>
+        </div>
+        <div id="assetListContainer" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- Center: Price Chart & Lesson Card (5 cols) -->
+      <section class="lg:col-span-5 space-y-4">
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="chartAssetCode" class="font-mono-num text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">2330</span>
+                <h3 id="chartAssetName" class="text-lg font-bold text-white">台積電</h3>
+                <span id="chartAssetRisk" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">RR4</span>
+              </div>
+              <p id="chartAssetMeta" class="text-xs text-slate-400 mt-1">半導體晶圓代工｜證交稅 0.3%｜內扣 0%</p>
+            </div>
+            <div class="text-right">
+              <div id="chartAssetPrice" class="text-2xl font-bold font-mono-num text-white">580.0</div>
+              <div id="chartAssetChange" class="text-xs font-mono-num font-bold tw-up">▲ +0.00%</div>
+            </div>
+          </div>
+
+          <div class="h-60 w-full">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Edu Lesson Card -->
+        <div class="glass-panel rounded-2xl p-4 border border-cyan-500/30 bg-gradient-to-br from-slate-900/90 to-cyan-950/20">
+          <div class="flex items-center justify-between text-cyan-300 text-xs font-bold mb-1.5">
+            <span>💡 當月市場解析與財商筆記</span>
+            <span class="text-[11px] text-slate-400 font-normal">隨月份自動更新</span>
+          </div>
+          <p id="eduLessonText" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+            點擊左側不同標的，觀察「個股」、「ETF」與「共同基金」在交易稅率與內扣費用上的差異！
+          </p>
+        </div>
+      </section>
+
+      <!-- Right: Order Terminal & Portfolio Holdings (3 cols) -->
+      <section class="lg:col-span-3 space-y-4">
+        <!-- Order Ticket -->
+        <div id="orderTerminalPanel" class="glass-panel rounded-2xl p-4 border border-purple-500/30 transition">
+          <h3 class="text-sm font-bold text-white mb-3 flex items-center justify-between">
+            <span>⚡ 電子下單終端機</span>
+            <span class="text-[11px] font-mono-num text-purple-300">零股/整張</span>
+          </h3>
+
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl mb-3">
+            <button id="tabBuyBtn" onclick="setOrderSide('BUY')" class="py-1.5 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/50 transition">買進 (BUY)</button>
+            <button id="tabSellBtn" onclick="setOrderSide('SELL')" class="py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-300 transition">賣出 (SELL)</button>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>委託股數 (1股起)</span>
+                <span id="maxOrderHint" class="text-cyan-400 cursor-pointer hover:underline" onclick="fillMaxShares()">最大可買: 0 股</span>
+              </div>
+              <input type="number" id="orderSharesInput" value="10" min="1" step="1" oninput="updateOrderPreview()"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-2 text-white font-mono-num text-base outline-none" />
+              <div class="grid grid-cols-4 gap-1 mt-1.5">
+                <button type="button" onclick="adjustShares(1)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-num">+1</button>
+                <button type="button" onclick="adjustShares(10)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-num">+10</button>
+                <button type="button" onclick="adjustShares(100)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-num">+100</button>
+                <button type="button" onclick="adjustShares(1000)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-num">1張</button>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 space-y-1 font-mono-num">
+              <div class="flex justify-between text-slate-400">
+                <span>成交價金</span>
+                <span id="previewSubtotal" class="text-white">NT$ 0</span>
+              </div>
+              <div class="flex justify-between text-slate-400">
+                <span>手續費 + 證交稅</span>
+                <span id="previewCost" class="text-purple-300">NT$ 0</span>
+              </div>
+              <div class="border-t border-slate-800 pt-1 flex justify-between font-bold text-sm">
+                <span class="text-slate-300" id="previewTotalLabel">T+2 預估扣款</span>
+                <span id="previewTotal" class="text-cyan-300">NT$ 0</span>
+              </div>
+            </div>
+
+            <button onclick="executeOrder()" id="submitOrderBtn" class="w-full py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white shadow-lg shadow-red-600/25 transition">
+              確認買進委託
+            </button>
+          </div>
+        </div>
+
+        <!-- Holdings List -->
+        <div class="glass-panel rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-cyan-300 mb-2.5">💼 我的證券庫存明細</h3>
+          <div id="holdingsContainer" class="space-y-2 max-h-64 overflow-y-auto text-xs">
+            <div class="text-slate-500 text-center py-6">尚未持有任何股票或基金</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== PHASE 3: FINAL REPORT ==================== -->
+  <section id="reportView" class="hidden max-w-4xl mx-auto px-4 py-8">
+    <div class="glass-panel rounded-2xl p-6 md:p-8 border border-cyan-400/40 space-y-6">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-mono-num px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40">36-MONTH SIMULATION COMPLETE</span>
+        <h2 class="text-2xl md:text-3xl font-black text-white">Alibuda 投資理財實戰結算戰報</h2>
+        <div class="inline-block mt-2 px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400">
+          <span class="text-xs text-slate-300 block">投資人格稱號</span>
+          <span id="reportTitle" class="text-xl md:text-2xl font-black text-cyan-300">長期複利領航員</span>
+        </div>
+        <p id="reportComment" class="text-sm text-slate-300 max-w-2xl mx-auto pt-1"></p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono-num">
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-xs text-slate-400 font-sans">累計投入總本金</div>
+          <div id="repInvested" class="text-lg font-bold text-white mt-1">NT$ 0</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-xs text-slate-400 font-sans">最終總資產淨值</div>
+          <div id="repFinalAsset" class="text-lg font-bold text-cyan-300 mt-1">NT$ 0</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-xs text-slate-400 font-sans">總投資報酬率</div>
+          <div id="repReturnRate" class="text-lg font-bold tw-up mt-1">+0.00%</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-xs text-slate-400 font-sans">累計股息 / 稅費損耗</div>
+          <div class="text-sm font-bold mt-1">
+            <span id="repDiv" class="text-amber-300">+0</span> / <span id="repFees" class="text-purple-400">-0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-xl p-4">
+        <h4 class="text-xs font-bold text-cyan-300 mb-2">📈 總資產淨值 vs. 累計投入本金（複利微笑曲線對比）</h4>
+        <div class="h-64 w-full">
+          <canvas id="reportChart"></canvas>
+        </div>
+      </div>
+
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="resetGameConfirm()" class="neon-btn-cyan px-6 py-3 rounded-xl text-sm font-bold">
+          🔄 重新設定零用錢再挑戰一次
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: 8-STEP CURRICULUM OVERVIEW ==================== -->
+  <div id="curriculumModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full p-6 border border-cyan-400/50 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-white">📋 Alibuda 實戰教學 8 堂課進度總覽</h3>
+        <button onclick="closeCurriculumModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="curriculumList" class="space-y-2.5 text-xs"></div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeCurriculumModal()" class="neon-btn-cyan px-5 py-2 rounded-xl text-xs font-bold">繼續實戰學習</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GLOSSARY (投資名詞小百科) ==================== -->
+  <div id="glossaryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full p-6 border border-cyan-400/50 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-white">📖 青少年台股投資名詞白話小百科</h3>
+        <button onclick="closeGlossaryModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <strong class="text-cyan-300 text-sm block mb-1">1. 整張 vs. 零股</strong>
+          台股「1 張」＝ <strong>1,000 股</strong>。若股價 500 元，買一張要 50 萬元；但透過「零股交易」最少只要買 <strong>1 股（500 元）</strong>，非常適合用零用錢分批累積。
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <strong class="text-cyan-300 text-sm block mb-1">2. T+2 交割與違約交割</strong>
+          今天（T日）買進股票成交後，第 2 個交易日（T+2）上午 10 點前交割戶必須有足夠存款扣款。若餘額不足叫「違約交割」，會留下嚴重信用不良紀錄！
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <strong class="text-purple-300 text-sm block mb-1">3. 個股 vs. ETF vs. 共同基金</strong>
+          <strong>個股</strong>押注單一家公司（波動大）；<strong>ETF</strong>像「股票便當」，一次買進幾十家公司分散風險且稅率低；<strong>基金</strong>由專業經理人代操，但每年會收約 1.5%~2% 經理費。
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <strong class="text-amber-300 text-sm block mb-1">4. 除息與「填息」</strong>
+          發放現金股息當天，股價會先扣除配息金額（例如 100 元配 5 元，開盤變 95 元）。必須等股價重新漲回 100 元（填息），這筆股息才算真正賺進口袋！
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <strong class="text-emerald-300 text-sm block mb-1">5. 手續費與證交稅</strong>
+          買進與賣出都要付給券商 <strong>0.1425% 手續費</strong>（乘上券商折扣）；<strong>賣出時</strong>還要額外繳給政府證交稅（個股 0.3%、ETF 只要 0.1%）。
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <strong class="text-rose-300 text-sm block mb-1">6. 緊急預備金</strong>
+          投資只能用「閒錢」！交割戶一定要留一筆生活備用金，才不會遇到手機壞掉或畢業旅行急用錢時，被迫在股市大跌低點認賠賣股票。
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button onclick="closeGlossaryModal()" class="neon-btn-cyan px-5 py-2 rounded-xl text-xs font-bold">關閉百科</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DATABASE MANAGER ==================== -->
+  <div id="dbModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full p-6 border border-purple-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">⚙️ 市場資料庫管理（支援即時更新與匯出）</h3>
+        <button onclick="closeDbModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        系統啟動時會自動讀取同目錄下的 <code class="text-cyan-300">stocks_db.json</code>。你也可以直接在下方修改或貼上新的 JSON 股票數據即時套用，或匯出檔案上傳至 GitHub Pages。
+      </p>
+      <textarea id="dbJsonTextarea" rows="12" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl p-3 font-mono-num text-xs text-cyan-200 outline-none"></textarea>
+      <div class="flex flex-wrap justify-between gap-2">
+        <button onclick="downloadDbJson()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-white">
+          ⬇️ 匯出 stocks_db.json
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeDbModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs text-slate-400">取消</button>
+          <button onclick="applyCustomDbJson()" class="neon-btn-cyan px-5 py-2 rounded-xl text-xs font-bold">套用新資料庫並重整</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EVENT POPUP ==================== -->
+  <div id="eventModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-cyan-400/50 space-y-4 text-center">
+      <div id="eventModalIcon" class="text-4xl">📢</div>
+      <h3 id="eventModalTitle" class="text-xl font-bold text-white">事件通知</h3>
+      <p id="eventModalBody" class="text-sm text-slate-300 leading-relaxed"></p>
+      <button onclick="closeEventModal()" class="neon-btn-cyan w-full py-2.5 rounded-xl text-sm font-bold">我知道了</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== FALLBACK DATABASE ====================
+    const FALLBACK_DB = {
+      "version": "2026.12.02-Coach",
+      "title": "台股正常多空循環實戰資料庫 (36個月)",
+      "months": [
+        "Y1-01","Y1-02","Y1-03","Y1-04","Y1-05","Y1-06","Y1-07","Y1-08","Y1-09","Y1-10","Y1-11","Y1-12",
+        "Y2-01","Y2-02","Y2-03","Y2-04","Y2-05","Y2-06","Y2-07","Y2-08","Y2-09","Y2-10","Y2-11","Y2-12",
+        "Y3-01","Y3-02","Y3-03","Y3-04","Y3-05","Y3-06","Y3-07","Y3-08","Y3-09","Y3-10","Y3-11","Y3-12"
+      ],
+      "events": {
+        "0": {
+          "news": "【開盤快訊】全球經濟溫和復甦，AI 與半導體供應鏈訂單能見度提升，台股站穩萬七大關。",
+          "lesson": "新手起步：切記不要把所有零用錢一次全押（All-in），保留部分現金當作緊急預備金或低點加碼銀彈！"
+        },
+        "3": {
+          "news": "【科技焦點】高效能運算晶片需求強勁，晶圓代工產能滿載，帶動電子權值股走揚。",
+          "expense": { "title": "校際運動會與社團聚餐分攤", "amount": 600 }
+        },
+        "6": {
+          "news": "【除權息旺季】台股進入夏季除息高峰！多家金控與傳產龍頭陸續發放現金股利。",
+          "lesson": "除息知識：發放股息當天，股價會扣除相應的配息金額（例如100元配5元，開盤參考價變95元），股價漲回100元才算真正「填息」賺錢喔！"
+        },
+        "9": {
+          "news": "【航運風暴】全球塞港逐步緩解，貨櫃運價指數出現修正，航運類股波動加劇。",
+          "expense": { "title": "手機螢幕意外摔裂維修費", "amount": 1800 }
+        },
+        "12": {
+          "news": "【年度展望】通膨數據高於預期，主要央行釋出升息訊號，市場進入震盪整理期。",
+          "lesson": "定期定額心法：遇到市場回檔下跌時不要恐慌！用同樣的每月零用錢，反而能買到比平時更多的股數，降低平均成本。"
+        },
+        "15": {
+          "news": "【升息衝擊】利率走升壓抑科技股估值，外資調節權值股，高股息 ETF 成為資金避風港。",
+          "expense": { "title": "同學會與生日禮物採購", "amount": 800 }
+        },
+        "18": {
+          "news": "【庫存調整】消費性電子進入去庫存階段，大盤修正幅度擴大，民生食品與金融股相對抗跌。",
+          "lesson": "資產配置威力：看看你手上的「統一(1216)」或「00878」，是不是比單壓科技股抗跌許多？這就是分散產業風險的效果！"
+        },
+        "21": {
+          "news": "【築底訊號】半導體庫存接近尾聲，長線資金開始逢低承接市值型 ETF 與績優龍頭股。",
+          "expense": { "title": "畢業旅行自費紀念品與零食", "amount": 1200 }
+        },
+        "24": {
+          "news": "【AI 浪潮啟動】生成式 AI 應用爆發，伺服器與高階晶片需求井噴，科技類股重啟多頭走勢！",
+          "lesson": "長期持有價值：在過去一年低谷期堅持沒有認賠賣出、持續累積股數的人，現在開始享受微笑曲線的複利果實了！"
+        },
+        "28": {
+          "news": "【金融獲利創高】受惠投資收益回升與利差擴大，大型金控前幾月獲利表現亮眼。",
+          "expense": { "title": "購買學習參考書與線上課程", "amount": 1000 }
+        },
+        "32": {
+          "news": "【基金費用檢視】市場多頭延續，但共同基金每年扣除的經理費與保管費正悄悄影響長期淨值。",
+          "lesson": "內扣費用陷阱：主動式基金雖然有專家選股，但每年約 1.5%~2% 的內扣費用會侵蝕複利；指數型 ETF 費用率通常僅 0.3% 左右。"
+        },
+        "35": {
+          "news": "【三年結算月】36 個月實戰模擬即將結束！請檢視你的最終資產配置與風險控管成果。",
+          "lesson": "投資不是短跑，而是一場馬拉松。恭喜你完成了三年的真實市場洗禮！"
+        }
+      },
+      "assets": [
+        { "code": "2330", "name": "台積電", "type": "個股", "sector": "半導體晶圓代工", "risk": "RR4", "taxRate": 0.003, "expenseRate": 0, "dividends": { "2": 2.75, "5": 2.75, "8": 2.75, "11": 2.75, "14": 3.0, "17": 3.0, "20": 3.0, "23": 3.5, "26": 3.5, "29": 4.0, "32": 4.0, "35": 4.5 }, "prices": [580,595,610,602,618,640,625,590,565,540,515,490,475,440,410,455,480,510,525,515,535,560,550,575,595,630,685,720,765,790,825,860,845,890,935,970] },
+        { "code": "2454", "name": "聯發科", "type": "個股", "sector": "IC設計", "risk": "RR4", "taxRate": 0.003, "expenseRate": 0, "dividends": { "6": 37.0, "18": 46.0, "30": 30.4 }, "prices": [920,955,990,1040,1080,1120,1050,960,880,820,760,710,660,615,585,640,690,730,695,680,715,750,790,840,910,965,1030,1110,1080,1150,1180,1220,1190,1250,1290,1340] },
+        { "code": "2881", "name": "富邦金", "type": "個股", "sector": "金融保險", "risk": "RR3", "taxRate": 0.003, "expenseRate": 0, "dividends": { "6": 3.0, "18": 1.5, "30": 2.5 }, "prices": [68.5,70.2,72.0,73.5,75.0,74.2,69.8,66.5,64.0,61.5,59.0,57.5,55.2,53.0,54.8,56.5,58.0,59.5,58.2,59.0,60.5,62.0,61.5,63.2,65.0,66.8,69.5,72.0,74.5,77.0,75.8,78.5,81.0,83.5,85.0,87.5] },
+        { "code": "1216", "name": "統一", "type": "個股", "sector": "民生食品通路", "risk": "RR2", "taxRate": 0.003, "expenseRate": 0, "dividends": { "7": 2.7, "19": 3.15, "31": 3.0 }, "prices": [67.0,67.8,68.5,69.0,68.2,69.5,70.2,67.5,66.8,66.0,65.5,66.2,65.8,65.0,66.5,67.2,68.0,69.5,71.0,68.5,69.2,70.5,71.8,72.5,73.2,74.0,75.5,76.8,78.0,79.5,81.0,78.8,80.2,81.5,82.8,84.0] },
+        { "code": "2603", "name": "長榮", "type": "個股", "sector": "貨櫃航運", "risk": "RR5", "taxRate": 0.003, "expenseRate": 0, "dividends": { "6": 18.0, "18": 70.0, "30": 10.0 }, "prices": [142,155,168,152,138,145,118,98,89,158,165,154,148,152,160,155,162,170,96,102,108,115,122,135,148,162,175,188,195,205,186,192,198,208,215,222] },
+        { "code": "0050", "name": "元大台灣50", "type": "ETF", "sector": "市值型大盤ETF", "risk": "RR4", "taxRate": 0.001, "expenseRate": 0.0043, "dividends": { "0": 3.2, "6": 1.8, "12": 2.6, "18": 1.9, "24": 3.0, "30": 1.0 }, "prices": [136.0,139.5,142.0,140.5,143.0,145.5,141.0,134.0,128.5,122.0,116.5,111.0,107.5,101.0,97.5,105.0,111.5,117.0,119.5,118.0,122.5,127.0,125.5,130.0,134.5,141.0,150.5,158.0,165.5,171.0,176.5,182.0,180.5,187.0,193.5,199.0] },
+        { "code": "00878", "name": "國泰永續高股息", "type": "ETF", "sector": "季配高股息ETF", "risk": "RR3", "taxRate": 0.001, "expenseRate": 0.0033, "dividends": { "1": 0.30, "4": 0.32, "7": 0.28, "10": 0.28, "13": 0.27, "16": 0.27, "19": 0.35, "22": 0.35, "25": 0.40, "28": 0.51, "31": 0.55, "34": 0.55 }, "prices": [18.2,18.4,18.7,18.9,18.5,18.8,18.3,17.6,17.1,16.5,16.0,15.6,15.8,15.4,15.9,16.4,16.8,17.3,18.1,17.9,18.5,19.2,19.6,20.3,21.0,21.6,22.1,22.5,22.3,22.8,23.2,22.9,23.3,23.6,23.8,24.1] },
+        { "code": "FUND01", "name": "安聯台灣科技基金", "type": "共同基金", "sector": "主動式科技基金", "risk": "RR4", "taxRate": 0, "expenseRate": 0.0185, "dividends": {}, "prices": [118.0,122.5,126.0,124.0,128.5,133.0,129.0,120.5,113.0,106.0,99.5,93.0,89.0,82.5,79.0,86.0,92.5,98.0,101.5,99.0,104.0,109.5,108.0,113.5,119.0,126.5,136.0,144.0,151.5,157.0,161.0,166.5,164.0,170.5,176.0,181.5] }
+      ]
+    };
+
+    // ==================== 8-STEP INTERACTIVE COACH CURRICULUM ====================
+    const COACH_STEPS = [
+      {
+        id: 1,
+        title: "認識電子看盤介面：紅漲綠跌與風險等級",
+        desc: "在台股市場中，【紅色代表上漲、綠色代表下跌】（與歐美相反）。每檔商品都有 RR1~RR5 風險分級，數字越大代表價格波動越劇烈。",
+        actionHint: "👉 行動指令：請在左側「市場標的清單」點擊切換查看至少 2 檔不同標的！",
+        highlightId: "watchlistPanel",
+        checkCompleted: (s) => s.viewedCodes.size >= 2
+      },
+      {
+        id: 2,
+        title: "第一次買零股：體驗買進手續費計算",
+        desc: "台股 1 張＝1,000 股，但青少年可利用「零股交易」最少買 1 股！買進時只需支付「成交價金 ＋ 0.1425% 手續費（乘券商折扣）」，買進免繳證交稅。",
+        actionHint: "👉 行動指令：在右側「電子下單終端機」輸入股數（例如 10 股），完成你的第一筆買進委託！",
+        highlightId: "orderTerminalPanel",
+        checkCompleted: (s) => s.buyCount >= 1
+      },
+      {
+        id: 3,
+        title: "資金控管紀律：保留緊急預備金",
+        desc: "新手最常犯的錯是把所有零用錢 All-in 買光！生活中隨時可能有修手機或聚餐支出，交割戶至少要保留 20% 現金當預備金，才不會被迫在低點賣股。",
+        actionHint: "👉 行動指令：檢視上方「交割戶可用現金」，確保保留足夠備用金（不要花光光）。",
+        highlightId: "hudCashCard",
+        checkCompleted: (s) => s.buyCount >= 1 && s.cash >= s.initCapital * 0.15
+      },
+      {
+        id: 4,
+        title: "分散單一公司風險：購入一檔 ETF",
+        desc: "單壓一家公司若遇到產業衰退會大跌。買進 ETF（如 0050 或 00878）等於一次買進數十家龍頭企業，而且賣出時證交稅只要 0.1%（只有個股 0.3% 的三分之一）！",
+        actionHint: "👉 行動指令：在左側選取「0050 元大台灣50」或「00878 國泰永續高股息」，並買進至少 1 股。",
+        highlightId: "watchlistPanel",
+        checkCompleted: (s) => (s.holdings["0050"]?.shares > 0) || (s.holdings["00878"]?.shares > 0)
+      },
+      {
+        id: 5,
+        title: "認識共同基金與「內扣費用」成本",
+        desc: "共同基金由專業經理人幫你選股操作，雖然省時，但每年會從淨值自動扣除約 1.5%~2% 的「經理費（內扣費用）」，長期下來會影響複利效果。",
+        actionHint: "👉 行動指令：在左側點選「FUND01 安聯台灣科技基金」觀察它的年內扣費用率（1.85%）。",
+        highlightId: "watchlistPanel",
+        checkCompleted: (s) => s.viewedCodes.has("FUND01")
+      },
+      {
+        id: 6,
+        title: "時間複利與定期定額：推進月份領零用錢",
+        desc: "投資不是天天殺進殺出，而是靠時間累積！按下「推進下個月」會自動發放零用錢到交割戶，遇到市場下跌時，同樣的零用錢反而能買到更多股數。",
+        actionHint: "👉 行動指令：點擊中間紫色橫幅的「⏭️ 推進下個月」按鈕，至少推進到第 3 個月（Y1-03）。",
+        highlightId: "newsActionSection",
+        checkCompleted: (s) => s.currentMonthIdx >= 2
+      },
+      {
+        id: 7,
+        title: "被動收入體驗：領取第一筆現金股息",
+        desc: "當公司或高股息 ETF 賺錢時，會發放「現金股利」直接匯入你的銀行交割戶！記住：除息當天股價會等幅下調，要等股價漲回來（填息）才算真正賺錢。",
+        actionHint: "👉 行動指令：持有配息標的（如 00878、2330、2881）並持續推進月份，直到累計股息大於 0 元！",
+        highlightId: "newsActionSection",
+        checkCompleted: (s) => s.totalDividends > 0
+      },
+      {
+        id: 8,
+        title: "完整交易閉環：練習賣出委託與稅費結算",
+        desc: "學會買進後，也要學會如何獲利了結或調整配置！賣出股票時，除了券商手續費外，政府會課徵「證券交易稅」（個股 0.3%、ETF 0.1%）。",
+        actionHint: "👉 行動指令：在右側下單機切換至「賣出 (SELL)」分頁，試著賣出 1 股持股體驗入帳流程！",
+        highlightId: "orderTerminalPanel",
+        checkCompleted: (s) => s.sellCount >= 1
+      }
+    ];
+
+    // ==================== GAME STATE ====================
+    let marketDB = null;
+    let priceChartInstance = null;
+    let reportChartInstance = null;
+
+    let state = {
+      playerName: "Alibuda 實習交易員",
+      kycProfile: "穩健型",
+      brokerDiscount: 0.28,
+      initCapital: 15000,
+      monthlyAllowance: 2000,
+      currentMonthIdx: 0,
+      cash: 15000,
+      pendingSettlement: 0,
+      totalInvested: 15000,
+      totalDividends: 0,
+      totalFeesPaid: 0,
+      tradeCount: 0,
+      buyCount: 0,
+      sellCount: 0,
+      selectedCode: "2330",
+      viewedCodes: new Set(["2330"]),
+      coachIdx: 0,
+      completedCoachIds: new Set(),
+      orderSide: "BUY",
+      holdings: {},
+      historyAssets: [],
+      historyInvested: []
+    };
+
+    // ==================== INITIALIZATION & DB FETCH ====================
+    async function initDatabase() {
+      try {
+        const res = await fetch('stocks_db.json?t=' + Date.now());
+        if (!res.ok) throw new Error('External JSON not found');
+        marketDB = await res.json();
+      } catch (e) {
+        marketDB = JSON.parse(JSON.stringify(FALLBACK_DB));
+      }
+      document.getElementById('dbVersionBadge').textContent = `DB v${marketDB.version || '1.0'}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', initDatabase);
+
+    // ==================== ONBOARDING LOGIC ====================
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+    }
+
+    function goOnboardStep(step) {
+      if (step === 2) {
+        const name = document.getElementById('playerNameInput').value.trim();
+        const checked = document.getElementById('guardianCheck').checked;
+        if (!name) return alert('請先輸入你的投資人暱稱！');
+        if (!checked) return alert('請勾選確認未滿 18 歲開戶法規提示！');
+      }
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`onboardStep${s}`).classList.toggle('hidden', s !== step);
+        const badge = document.getElementById(`stepBadge${s}`);
+        if (s <= step) {
+          badge.className = "flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-full border border-cyan-400 text-cyan-300 text-xs font-bold";
+        } else {
+          badge.className = "flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 text-slate-500 text-xs font-bold";
+        }
+      });
+    }
+
+    function completeOnboarding() {
+      const name = document.getElementById('playerNameInput').value.trim() || "Alibuda 實習交易員";
+      const discount = parseFloat(document.querySelector('input[name="brokerDiscount"]:checked').value);
+      const initCap = Math.max(1000, parseInt(document.getElementById('initCapitalInput').value) || 15000);
+      const allowance = Math.max(0, parseInt(document.getElementById('monthlyAllowanceInput').value) || 2000);
+
+      const kycScore = ['kyc1', 'kyc2', 'kyc3'].reduce((sum, name) => {
+        return sum + parseInt(document.querySelector(`input[name="${name}"]:checked`).value);
+      }, 0);
+
+      let profile = "穩健型 (適合 RR1~RR4)";
+      if (kycScore <= 4) profile = "保守型 (適合 RR1~RR2)";
+      else if (kycScore >= 8) profile = "積極型 (適合 RR1~RR5)";
+
+      const firstCode = marketDB.assets[0].code;
+      state = {
+        playerName: name,
+        kycProfile: profile,
+        brokerDiscount: discount,
+        initCapital: initCap,
+        monthlyAllowance: allowance,
+        currentMonthIdx: 0,
+        cash: initCap,
+        pendingSettlement: 0,
+        totalInvested: initCap,
+        totalDividends: 0,
+        totalFeesPaid: 0,
+        tradeCount: 0,
+        buyCount: 0,
+        sellCount: 0,
+        selectedCode: firstCode,
+        viewedCodes: new Set([firstCode]),
+        coachIdx: 0,
+        completedCoachIds: new Set(),
+        orderSide: "BUY",
+        holdings: {},
+        historyAssets: [initCap],
+        historyInvested: [initCap]
+      };
+
+      document.getElementById('onboardingView').classList.add('hidden');
+      document.getElementById('reportView').classList.add('hidden');
+      document.getElementById('warRoomView').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
+
+      initPriceChart();
+      triggerMonthEvents(0, true);
+      renderWarRoom();
+    }
+
+    function resetGameConfirm() {
+      if (confirm('確定要重新開戶並重置目前的投資進度嗎？')) {
+        document.getElementById('warRoomView').classList.add('hidden');
+        document.getElementById('reportView').classList.add('hidden');
+        document.getElementById('onboardingView').classList.remove('hidden');
+        document.getElementById('resetBtn').classList.add('hidden');
+        goOnboardStep(1);
+      }
+    }
+
+    // ==================== INTERACTIVE COACH SYSTEM ====================
+    function evaluateCoachProgress() {
+      COACH_STEPS.forEach(step => {
+        if (step.checkCompleted(state)) {
+          state.completedCoachIds.add(step.id);
+        }
+      });
+
+      // 自動推進到下一個尚未完成的教學步驟
+      const currentStep = COACH_STEPS[state.coachIdx];
+      if (currentStep && state.completedCoachIds.has(currentStep.id)) {
+        const nextUnfinished = COACH_STEPS.findIndex(s => !state.completedCoachIds.has(s.id));
+        if (nextUnfinished !== -1 && nextUnfinished > state.coachIdx) {
+          state.coachIdx = nextUnfinished;
+        }
+      }
+
+      renderCoachBar();
+    }
+
+    function renderCoachBar() {
+      const step = COACH_STEPS[state.coachIdx] || COACH_STEPS[0];
+      const isDone = state.completedCoachIds.has(step.id);
+
+      document.getElementById('coachStepTag').textContent = `實戰教學 ${step.id} / ${COACH_STEPS.length}`;
+      document.getElementById('coachStepTitle').innerHTML = `${step.title} ${isDone ? '<span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 ml-1">✔ 已達成</span>' : ''}`;
+      document.getElementById('coachStepDesc').textContent = step.desc;
+      document.getElementById('coachStepActionHint').textContent = isDone
+        ? `🎉 本課實戰目標已達成！你可以點擊右側「下一課 ▶」繼續學習，或自由操作市場。`
+        : step.actionHint;
+      document.getElementById('coachProgressSummary').textContent = `(已完成 ${state.completedCoachIds.size}/${COACH_STEPS.length} 堂實戰課)`;
+
+      // 視覺高亮對應區塊
+      ['watchlistPanel', 'orderTerminalPanel', 'hudCashCard', 'newsActionSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('guide-spotlight');
+      });
+      if (!isDone && step.highlightId) {
+        const target = document.getElementById(step.highlightId);
+        if (target) target.classList.add('guide-spotlight');
+      }
+    }
+
+    function prevCoachStep() {
+      if (state.coachIdx > 0) {
+        state.coachIdx--;
+        renderCoachBar();
+      }
+    }
+
+    function nextCoachStep() {
+      if (state.coachIdx < COACH_STEPS.length - 1) {
+        state.coachIdx++;
+        renderCoachBar();
+      } else {
+        openCurriculumModal();
+      }
+    }
+
+    function openCurriculumModal() {
+      const list = document.getElementById('curriculumList');
+      list.innerHTML = COACH_STEPS.map((s, idx) => {
+        const done = state.completedCoachIds.has(s.id);
+        return `
+          <div onclick="state.coachIdx=${idx}; renderCoachBar(); closeCurriculumModal();"
+            class="p-3.5 rounded-xl border cursor-pointer transition ${done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900/90 border-slate-800 hover:border-cyan-400/50'}">
+            <div class="flex items-center justify-between font-bold">
+              <span class="text-white">第 ${s.id} 課：${s.title}</span>
+              <span class="${done ? 'text-emerald-300' : 'text-slate-400'}">${done ? '✔ 已完成' : '進行中'}</span>
+            </div>
+            <p class="text-slate-300 mt-1">${s.desc}</p>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('curriculumModal').classList.remove('hidden');
+    }
+
+    function closeCurriculumModal() {
+      document.getElementById('curriculumModal').classList.add('hidden');
+    }
+
+    function openGlossaryModal() {
+      document.getElementById('glossaryModal').classList.remove('hidden');
+    }
+
+    function closeGlossaryModal() {
+      document.getElementById('glossaryModal').classList.add('hidden');
+    }
+
+    // ==================== CORE CALCULATION HELPERS ====================
+    function formatMoney(num) {
+      return 'NT$ ' + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    function getAsset(code) {
+      return marketDB.assets.find(a => a.code === code) || marketDB.assets[0];
+    }
+
+    function getCurrentPrice(asset) {
+      const idx = Math.min(state.currentMonthIdx, asset.prices.length - 1);
+      return asset.prices[idx];
+    }
+
+    function calcFee(amount) {
+      if (amount <= 0) return 0;
+      const raw = amount * 0.001425 * state.brokerDiscount;
+      return Math.max(1, Math.round(raw));
+    }
+
+    function calcTax(amount, asset) {
+      if (amount <= 0) return 0;
+      return Math.round(amount * (asset.taxRate || 0));
+    }
+
+    function getPortfolioValue() {
+      let total = 0;
+      for (const [code, pos] of Object.entries(state.holdings)) {
+        if (pos.shares > 0) {
+          const asset = getAsset(code);
+          total += pos.shares * getCurrentPrice(asset);
+        }
+      }
+      return total;
+    }
+
+    // ==================== WAR ROOM RENDERING ====================
+    function renderWarRoom() {
+      const totalMonths = marketDB.months.length;
+      const mIdx = state.currentMonthIdx;
+      const monthLabel = marketDB.months[mIdx] || `M-${mIdx + 1}`;
+
+      const stockVal = getPortfolioValue();
+      const totalAsset = state.cash + stockVal;
+      const profit = totalAsset - state.totalInvested;
+      const returnPct = state.totalInvested > 0 ? (profit / state.totalInvested) * 100 : 0;
+
+      document.getElementById('hudPlayerTag').textContent = `${state.playerName}｜${state.kycProfile.split(' ')[0]}`;
+      document.getElementById('hudCurrentMonth').textContent = monthLabel;
+      document.getElementById('hudStepCount').textContent = `(${mIdx + 1}/${totalMonths})`;
+      document.getElementById('hudProgressBar').style.width = `${((mIdx + 1) / totalMonths) * 100}%`;
+
+      document.getElementById('hudCash').textContent = formatMoney(state.cash);
+      document.getElementById('hudAllowanceTag').textContent = `+${state.monthlyAllowance.toLocaleString()}/月`;
+      document.getElementById('hudPendingSettle').textContent = `T+2 交割圈存已確認: ${formatMoney(state.pendingSettlement)}`;
+      document.getElementById('hudStockValue').textContent = formatMoney(stockVal);
+      document.getElementById('hudTotalDiv').textContent = formatMoney(state.totalDividends);
+      document.getElementById('hudTotalAsset').textContent = formatMoney(totalAsset);
+
+      const retEl = document.getElementById('hudReturnRate');
+      const sign = returnPct >= 0 ? '+' : '';
+      retEl.textContent = `${sign}${returnPct.toFixed(2)}% (投入 ${state.totalInvested.toLocaleString()})`;
+      retEl.className = `text-xs font-mono-num font-bold mt-1 ${returnPct >= 0 ? 'tw-up' : 'tw-down'}`;
+
+      document.getElementById('hudTotalFees').textContent = formatMoney(state.totalFeesPaid);
+      document.getElementById('hudDiscountLabel').textContent = `${(state.brokerDiscount * 10).toFixed(1)}折`;
+
+      const nextBtn = document.getElementById('nextMonthBtn');
+      if (mIdx >= totalMonths - 1) {
+        nextBtn.innerHTML = `<span>🏆 查看 36 個月結算戰報</span>`;
+      } else {
+        nextBtn.innerHTML = `<span>⏭️ 推進下個月 (+${state.monthlyAllowance.toLocaleString()}元)</span>`;
+      }
+
+      renderAssetList();
+      renderSelectedAssetChart();
+      updateOrderPreview();
+      renderHoldingsList();
+      checkPortfolioRisks(stockVal);
+      evaluateCoachProgress();
+    }
+
+    function renderAssetList() {
+      const container = document.getElementById('assetListContainer');
+      const mIdx = state.currentMonthIdx;
+
+      container.innerHTML = marketDB.assets.map(asset => {
+        const price = getCurrentPrice(asset);
+        const prevPrice = mIdx > 0 ? asset.prices[mIdx - 1] : price;
+        const diffPct = prevPrice > 0 ? ((price - prevPrice) / prevPrice) * 100 : 0;
+        const isUp = diffPct >= 0;
+        const isSelected = asset.code === state.selectedCode;
+
+        return `
+          <div onclick="selectAsset('${asset.code}')"
+            class="p-3 rounded-xl cursor-pointer transition border ${isSelected ? 'bg-cyan-950/40 border-cyan-400 shadow-md shadow-cyan-500/10' : 'bg-slate-900/60 border-slate-800 glass-card-hover'}">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono-num text-xs font-bold text-cyan-300">${asset.code}</span>
+                  <span class="font-bold text-sm text-white">${asset.name}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${asset.type}｜${asset.risk}</div>
+              </div>
+              <div class="text-right font-mono-num">
+                <div class="text-sm font-bold text-white">${price.toFixed(2)}</div>
+                <div class="text-[11px] px-1.5 py-0.5 rounded inline-block mt-0.5 ${isUp ? 'bg-tw-up' : 'bg-tw-down'}">
+                  ${isUp ? '▲' : '▼'} ${Math.abs(diffPct).toFixed(2)}%
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAsset(code) {
+      state.selectedCode = code;
+      state.viewedCodes.add(code);
+      renderAssetList();
+      renderSelectedAssetChart();
+      updateOrderPreview();
+      evaluateCoachProgress();
+    }
+
+    // ==================== CHART.JS RENDERING ====================
+    function initPriceChart() {
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      if (priceChartInstance) priceChartInstance.destroy();
+      priceChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ data: [], borderWidth: 2.5, tension: 0.25, pointRadius: 2.5, fill: true }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderSelectedAssetChart() {
+      const asset = getAsset(state.selectedCode);
+      const mIdx = state.currentMonthIdx;
+      const visibleLabels = marketDB.months.slice(0, mIdx + 1);
+      const visiblePrices = asset.prices.slice(0, mIdx + 1);
+
+      const curPrice = visiblePrices[visiblePrices.length - 1];
+      const prevPrice = visiblePrices.length > 1 ? visiblePrices[visiblePrices.length - 2] : curPrice;
+      const diffPct = prevPrice > 0 ? ((curPrice - prevPrice) / prevPrice) * 100 : 0;
+      const isUp = diffPct >= 0;
+
+      document.getElementById('chartAssetCode').textContent = asset.code;
+      document.getElementById('chartAssetName').textContent = asset.name;
+      document.getElementById('chartAssetRisk').textContent = asset.risk;
+      document.getElementById('chartAssetMeta').textContent = `${asset.sector}｜證交稅 ${(asset.taxRate * 100).toFixed(1)}%｜年內扣 ${(asset.expenseRate * 100).toFixed(2)}%`;
+      document.getElementById('chartAssetPrice').textContent = curPrice.toFixed(2);
+
+      const chgEl = document.getElementById('chartAssetChange');
+      chgEl.textContent = `${isUp ? '▲ +' : '▼ '}${diffPct.toFixed(2)}% (較上月)`;
+      chgEl.className = `text-xs font-mono-num font-bold ${isUp ? 'tw-up' : 'tw-down'}`;
+
+      const lineColor = isUp ? '#FF4D4F' : '#00E676';
+      const fillColor = isUp ? 'rgba(255, 77, 79, 0.14)' : 'rgba(0, 230, 118, 0.14)';
+
+      priceChartInstance.data.labels = visibleLabels;
+      priceChartInstance.data.datasets[0].data = visiblePrices;
+      priceChartInstance.data.datasets[0].borderColor = lineColor;
+      priceChartInstance.data.datasets[0].backgroundColor = fillColor;
+      priceChartInstance.data.datasets[0].pointBackgroundColor = lineColor;
+      priceChartInstance.update();
+    }
+
+    // ==================== ORDER EXECUTION ====================
+    function setOrderSide(side) {
+      state.orderSide = side;
+      const buyBtn = document.getElementById('tabBuyBtn');
+      const sellBtn = document.getElementById('tabSellBtn');
+      const submitBtn = document.getElementById('submitOrderBtn');
+
+      if (side === 'BUY') {
+        buyBtn.className = "py-1.5 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/50 transition";
+        sellBtn.className = "py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-300 transition";
+        submitBtn.className = "w-full py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white shadow-lg shadow-red-600/25 transition";
+        submitBtn.textContent = "確認買進委託";
+        document.getElementById('previewTotalLabel').textContent = "T+2 預估扣款";
+      } else {
+        sellBtn.className = "py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 transition";
+        buyBtn.className = "py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-red-300 transition";
+        submitBtn.className = "w-full py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-lg shadow-emerald-600/25 transition";
+        submitBtn.textContent = "確認賣出委託";
+        document.getElementById('previewTotalLabel').textContent = "預估入帳金額";
+      }
+      updateOrderPreview();
+    }
+
+    function adjustShares(delta) {
+      const input = document.getElementById('orderSharesInput');
+      const cur = Math.max(0, parseInt(input.value) || 0);
+      input.value = cur + delta;
+      updateOrderPreview();
+    }
+
+    function fillMaxShares() {
+      const asset = getAsset(state.selectedCode);
+      const price = getCurrentPrice(asset);
+      if (state.orderSide === 'BUY') {
+        const estMax = Math.floor(state.cash / (price * (1 + 0.001425 * state.brokerDiscount)));
+        document.getElementById('orderSharesInput').value = Math.max(1, estMax);
+      } else {
+        const owned = state.holdings[asset.code]?.shares || 0;
+        document.getElementById('orderSharesInput').value = owned;
+      }
+      updateOrderPreview();
+    }
+
+    function updateOrderPreview() {
+      const asset = getAsset(state.selectedCode);
+      const price = getCurrentPrice(asset);
+      const shares = Math.max(0, parseInt(document.getElementById('orderSharesInput').value) || 0);
+      const subtotal = price * shares;
+      const fee = calcFee(subtotal);
+      const tax = state.orderSide === 'SELL' ? calcTax(subtotal, asset) : 0;
+      const cost = fee + tax;
+
+      if (state.orderSide === 'BUY') {
+        const estMax = Math.floor(state.cash / (price * (1 + 0.001425 * state.brokerDiscount)));
+        document.getElementById('maxOrderHint').textContent = `最大可買: ${Math.max(0, estMax)} 股`;
+        document.getElementById('previewTotal').textContent = formatMoney(subtotal + cost);
+      } else {
+        const owned = state.holdings[asset.code]?.shares || 0;
+        document.getElementById('maxOrderHint').textContent = `目前庫存: ${owned} 股`;
+        document.getElementById('previewTotal').textContent = formatMoney(Math.max(0, subtotal - cost));
+      }
+
+      document.getElementById('previewSubtotal').textContent = formatMoney(subtotal);
+      document.getElementById('previewCost').textContent = formatMoney(cost);
+    }
+
+    function executeOrder() {
+      const asset = getAsset(state.selectedCode);
+      const price = getCurrentPrice(asset);
+      const shares = parseInt(document.getElementById('orderSharesInput').value) || 0;
+      if (shares <= 0) return alert('請輸入有效的委託股數（至少 1 股）！');
+
+      const subtotal = price * shares;
+      const fee = calcFee(subtotal);
+
+      if (state.orderSide === 'BUY') {
+        const totalPay = subtotal + fee;
+        if (totalPay > state.cash) {
+          showEventModal(
+            "🚨 違約交割風險警告！",
+            `交割戶可用餘額（${formatMoney(state.cash)}）不足以支付本次 T+2 交割款（${formatMoney(totalPay)}）！\n\n【現實台股警示】下單成交後第 2 個交易日（T+2）上午 10 點前若交割戶餘額不足，會構成「違約交割」，不僅帳戶會被凍結、面臨最高 7% 違約金，還會在聯合徵信中心留下信用不良紀錄！`
+          );
+          return;
+        }
+
+        state.cash -= totalPay;
+        state.pendingSettlement = totalPay;
+        state.totalFeesPaid += fee;
+        state.tradeCount++;
+        state.buyCount++;
+
+        if (!state.holdings[asset.code]) {
+          state.holdings[asset.code] = { shares: 0, totalCost: 0 };
+        }
+        state.holdings[asset.code].shares += shares;
+        state.holdings[asset.code].totalCost += totalPay;
+
+      } else {
+        const pos = state.holdings[asset.code];
+        if (!pos || pos.shares < shares) {
+          return alert(`庫存不足！你目前僅持有 ${pos ? pos.shares : 0} 股 ${asset.name}。`);
+        }
+        const tax = calcTax(subtotal, asset);
+        const totalCost = fee + tax;
+        const netReceive = Math.max(0, subtotal - totalCost);
+
+        const avgCost = pos.totalCost / pos.shares;
+        pos.shares -= shares;
+        pos.totalCost = Math.max(0, pos.totalCost - avgCost * shares);
+
+        state.cash += netReceive;
+        state.totalFeesPaid += totalCost;
+        state.tradeCount++;
+        state.sellCount++;
+      }
+
+      if (state.tradeCount >= 12 && state.tradeCount % 6 === 0) {
+        showRiskBanner(`高頻交易提醒：你已累計交易 ${state.tradeCount} 次，累計支付手續費與證交稅達 ${formatMoney(state.totalFeesPaid)}，頻繁進出容易侵蝕複利報酬喔！`);
+      }
+
+      renderWarRoom();
+    }
+
+    function renderHoldingsList() {
+      const container = document.getElementById('holdingsContainer');
+      const entries = Object.entries(state.holdings).filter(([_, pos]) => pos.shares > 0);
+
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 text-center py-6">尚未持有任何股票或基金</div>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([code, pos]) => {
+        const asset = getAsset(code);
+        const curPrice = getCurrentPrice(asset);
+        const marketVal = pos.shares * curPrice;
+        const avgPrice = pos.totalCost / pos.shares;
+        const pnl = marketVal - pos.totalCost;
+        const pnlPct = pos.totalCost > 0 ? (pnl / pos.totalCost) * 100 : 0;
+        const isUp = pnl >= 0;
+
+        return `
+          <div onclick="selectAsset('${code}')" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
+            <div class="flex justify-between items-center font-bold">
+              <span class="text-white">${asset.name} <span class="text-cyan-400 font-mono-num">${code}</span></span>
+              <span class="font-mono-num ${isUp ? 'tw-up' : 'tw-down'}">${isUp ? '+' : ''}${pnlPct.toFixed(1)}%</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono-num mt-1">
+              <span>${pos.shares} 股 (均價 ${avgPrice.toFixed(1)})</span>
+              <span class="text-slate-200">${formatMoney(marketVal)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkPortfolioRisks(stockVal) {
+      if (stockVal <= 0) return;
+      for (const [code, pos] of Object.entries(state.holdings)) {
+        if (pos.shares > 0) {
+          const asset = getAsset(code);
+          const val = pos.shares * getCurrentPrice(asset);
+          const ratio = val / stockVal;
+          if (ratio > 0.65 && Object.keys(state.holdings).filter(k => state.holdings[k].shares > 0).length >= 1) {
+            showRiskBanner(`集中度風險警告：你將 ${(ratio * 100).toFixed(0)}% 的投資資金集中壓在單一標的「${asset.name} (${code})」，若該產業遇利空將承受較大回檔風險，建議搭配 ETF 分散配置！`);
+            return;
+          }
+        }
+      }
+    }
+
+    // ==================== TIME PROGRESSION ====================
+    function advanceMonth() {
+      const totalMonths = marketDB.months.length;
+      if (state.currentMonthIdx >= totalMonths - 1) {
+        showFinalReport();
+        return;
+      }
+
+      state.currentMonthIdx++;
+      const mIdx = state.currentMonthIdx;
+      state.pendingSettlement = 0;
+
+      state.cash += state.monthlyAllowance;
+      state.totalInvested += state.monthlyAllowance;
+
+      let monthDividendTotal = 0;
+      let divDetails = [];
+
+      for (const [code, pos] of Object.entries(state.holdings)) {
+        if (pos.shares <= 0) continue;
+        const asset = getAsset(code);
+
+        const divPerShare = asset.dividends ? asset.dividends[String(mIdx)] : 0;
+        if (divPerShare && divPerShare > 0) {
+          const payout = Math.round(pos.shares * divPerShare);
+          if (payout > 0) {
+            state.cash += payout;
+            state.totalDividends += payout;
+            monthDividendTotal += payout;
+            divDetails.push(`${asset.name} 配息 ${formatMoney(payout)}`);
+          }
+        }
+
+        if (asset.expenseRate && asset.expenseRate > 0 && mIdx % 12 === 0) {
+          const val = pos.shares * getCurrentPrice(asset);
+          const annualFee = Math.round(val * asset.expenseRate);
+          if (annualFee > 0) {
+            state.totalFeesPaid += annualFee;
+            state.cash = Math.max(0, state.cash - annualFee);
+          }
+        }
+      }
+
+      if (monthDividendTotal > 0) {
+        showEventModal(
+          "💰 現金股息入帳通知！",
+          `恭喜！本月收到持股配發的現金股息共 ${formatMoney(monthDividendTotal)}（${divDetails.join('、')}），已自動匯入你的銀行交割戶！\n\n記得觀察除息後股價是否順利漲回（填息），這才是真正的獲利喔！`
+        );
+      }
+
+      triggerMonthEvents(mIdx, false);
+
+      const curTotal = state.cash + getPortfolioValue();
+      state.historyAssets.push(curTotal);
+      state.historyInvested.push(state.totalInvested);
+
+      renderWarRoom();
+    }
+
+    function triggerMonthEvents(mIdx, isFirst) {
+      const ev = marketDB.events ? marketDB.events[String(mIdx)] : null;
+      if (ev) {
+        if (ev.news) document.getElementById('newsTickerText').textContent = ev.news;
+        if (ev.lesson) document.getElementById('eduLessonText').textContent = ev.lesson;
+
+        if (!isFirst && ev.expense) {
+          const cost = ev.expense.amount;
+          if (state.cash >= cost) {
+            state.cash -= cost;
+            showEventModal(
+              "🧾 突發生活支出考驗",
+              `本月遇到「${ev.expense.title}」，需支出 ${formatMoney(cost)}。\n\n太棒了！因為你有在交割戶保留緊急預備金，順利直接支付，完全不需要被迫賣出股票！`
+            );
+          } else {
+            let shortfall = cost - state.cash;
+            state.cash = 0;
+            let liquidatedLog = [];
+            for (const [code, pos] of Object.entries(state.holdings)) {
+              if (shortfall <= 0) break;
+              if (pos.shares > 0) {
+                const asset = getAsset(code);
+                const price = getCurrentPrice(asset);
+                const sellShares = Math.min(pos.shares, Math.ceil(shortfall / price));
+                const proceeds = sellShares * price;
+                const avgCost = pos.totalCost / pos.shares;
+                pos.shares -= sellShares;
+                pos.totalCost = Math.max(0, pos.totalCost - avgCost * sellShares);
+                shortfall -= proceeds;
+                liquidatedLog.push(`${asset.name} ${sellShares} 股`);
+              }
+            }
+            if (shortfall < 0) state.cash += Math.abs(shortfall);
+
+            showEventModal(
+              "🚨 緊急預備金不足！被迫賣股變現",
+              `本月遇到「${ev.expense.title}」需支出 ${formatMoney(cost)}，但你把所有零用錢都買成了股票、現金不足！\n\n系統已強制變現你的持股（${liquidatedLog.join('、') || '無持股'}）以支付費用。這就是為什麼投資前一定要留緊急預備金！`
+            );
+          }
+        }
+      }
+    }
+
+    // ==================== FINAL REPORT ====================
+    function showFinalReport() {
+      document.getElementById('warRoomView').classList.add('hidden');
+      document.getElementById('reportView').classList.remove('hidden');
+
+      const finalAsset = state.cash + getPortfolioValue();
+      const invested = state.totalInvested;
+      const returnPct = invested > 0 ? ((finalAsset - invested) / invested) * 100 : 0;
+
+      document.getElementById('repInvested').textContent = formatMoney(invested);
+      document.getElementById('repFinalAsset').textContent = formatMoney(finalAsset);
+      const retEl = document.getElementById('repReturnRate');
+      retEl.textContent = `${returnPct >= 0 ? '+' : ''}${returnPct.toFixed(2)}%`;
+      retEl.className = `text-lg font-bold mt-1 ${returnPct >= 0 ? 'tw-up' : 'tw-down'}`;
+
+      document.getElementById('repDiv').textContent = `+${Math.round(state.totalDividends).toLocaleString()}`;
+      document.getElementById('repFees').textContent = `-${Math.round(state.totalFeesPaid).toLocaleString()}`;
+
+      let title = "穩健資產配置者";
+      let comment = `你完成了 ${state.completedCoachIds.size}/${COACH_STEPS.length} 堂實戰教學任務，並在 36 個月的多空波動中展現了良好的紀律！`;
+
+      if (state.tradeCount >= 25) {
+        title = "高頻交易手續費贊助商";
+        comment = `你在三年內交易了高達 ${state.tradeCount} 次！頻繁進出累積繳交了 ${formatMoney(state.totalFeesPaid)} 的手續費與證交稅，長期投資減少無謂換股會賺更多喔！`;
+      } else if (returnPct >= 25) {
+        title = "長期複利領航員";
+        comment = "太厲害了！你成功克服了第二年的升息震盪回檔，並透過定期投入與資產配置享受到了完整的複利微笑曲線！";
+      } else if (state.totalDividends >= 1500) {
+        title = "現金流存股小達人";
+        comment = "你善用高股息 ETF 與金融股打造穩定的現金流，讓股息成為你零用錢之外的第二份被動收入！";
+      } else if (returnPct < 0) {
+        title = "市場波動見習生";
+        comment = "這次經歷了市場回檔或追高殺低的考驗！記住：在股市下跌時分批買進好公司或大盤 ETF，耐心等待景氣回升就能反敗為勝。";
+      }
+
+      document.getElementById('reportTitle').textContent = title;
+      document.getElementById('reportComment').textContent = comment;
+
+      const ctx = document.getElementById('reportChart').getContext('2d');
+      if (reportChartInstance) reportChartInstance.destroy();
+      reportChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: marketDB.months,
+          datasets: [
+            {
+              label: '總資產淨值 (含現金+股票)',
+              data: state.historyAssets,
+              borderColor: '#00F0FF',
+              backgroundColor: 'rgba(0, 240, 255, 0.15)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true
+            },
+            {
+              label: '累計投入總本金',
+              data: state.historyInvested,
+              borderColor: '#8B5CF6',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              tension: 0.1,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#E2E8F0', font: { size: 11 } } } },
+          scales: {
+            x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94A3B8', font: { size: 10 } } },
+            y: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94A3B8', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // ==================== MODALS & DB UPDATER ====================
+    function showRiskBanner(msg) {
+      document.getElementById('riskBannerText').textContent = msg;
+      document.getElementById('riskBanner').classList.remove('hidden');
+    }
+
+    function showEventModal(title, body) {
+      document.getElementById('eventModalTitle').textContent = title;
+      document.getElementById('eventModalBody').innerHTML = body.replace(/\n/g, '<br>');
+      document.getElementById('eventModal').classList.remove('hidden');
+    }
+
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.add('hidden');
+    }
+
+    function openDbModal() {
+      document.getElementById('dbJsonTextarea').value = JSON.stringify(marketDB, null, 2);
+      document.getElementById('dbModal').classList.remove('hidden');
+    }
+
+    function closeDbModal() {
+      document.getElementById('dbModal').classList.add('hidden');
+    }
+
+    function applyCustomDbJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('dbJsonTextarea').value);
+        if (!parsed.months || !Array.isArray(parsed.assets) || parsed.assets.length === 0) {
+          throw new Error('JSON 缺少 months 或 assets 陣列');
+        }
+        marketDB = parsed;
+        document.getElementById('dbVersionBadge').textContent = `DB v${marketDB.version || 'Custom'}`;
+        closeDbModal();
+        alert(`成功載入新資料庫（共 ${marketDB.assets.length} 檔標的，${marketDB.months.length} 個月）！`);
+        if (!document.getElementById('warRoomView').classList.contains('hidden')) {
+          state.selectedCode = marketDB.assets[0].code;
+          renderWarRoom();
+        }
+      } catch (err) {
+        alert('JSON 格式錯誤，請檢查括號或逗號：\n' + err.message);
+      }
+    }
+
+    function downloadDbJson() {
+      const blob = new Blob([document.getElementById('dbJsonTextarea').value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'stocks_db.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
